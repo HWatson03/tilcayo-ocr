@@ -1,0 +1,26 @@
+# Servicio de Tilcayo para una VM (systemd de sistema). Ver INSTALAR.md.
+[Unit]
+Description=Tilcayo (OCR de títulos, carnets y certificados)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tilcayo
+Group=tilcayo
+WorkingDirectory=/opt/tilcayo
+EnvironmentFile=/etc/tilcayo.env
+ExecStart=/opt/tilcayo/.venv/bin/python servicio.py
+# Detiene también los procesos OCR (sin huérfanos al apagar).
+KillMode=control-group
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=5
+# Endurecimiento: el servicio no necesita escribir en disco.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

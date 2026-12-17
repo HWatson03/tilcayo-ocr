@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"><meta charset="utf-8"><title>Lectura automática de títulos y carnets - reporte comparativo</title>
+<style>
+ body { font-family: system-ui, sans-serif; color: #222; max-width: 980px; margin: 28px auto; padding: 0 18px; line-height: 1.45; }
+ h1 { font-size: 23px; margin: 0 0 4px; } h3 { font-size: 15px; margin: 16px 0 4px; } h2 { font-size: 17px; margin: 30px 0 8px; border-bottom: 2px solid #1851dc; padding-bottom: 4px; }
+ .sub { color: #666; margin: 0 0 18px; }
+ .tarjetas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+ .tarjeta { border: 1px solid #e1e5ec; border-radius: 8px; padding: 12px; } .tarjeta b { display: block; font-size: 22px; color: #1851dc; }
+ .tarjeta span { color: #555; font-size: 13px; }
+ table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 14px; }
+ th, td { padding: 6px 9px; border-bottom: 1px solid #e6e9ee; text-align: left; vertical-align: top; }
+ th { background: #eef2fb; } td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+ td.ok { color: #0b6b2b; font-weight: 600; } .t { color: #777; font-weight: 400; margin-left: 8px; }
+ .mejor { color: #0b6b2b; font-weight: 600; } ul { padding-left: 20px; } li { margin: 3px 0; }
+ .nota { color: #666; font-size: 13px; } code { background: #f3f4f7; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+ @media print { body { margin: 0; } h2 { break-after: avoid; } table { break-inside: avoid; } }
+</style>
+<h1>Lectura automática de títulos y carnets</h1>
+<p class="sub">Informe comparativo - 03/12/2026</p>
+
+<h2>1. Introducción</h2>
+<p>MUKE recibe títulos académicos y carnets de identidad de docentes y posgraduantes, y sus datos (nombre, CI, fechas, serie del título,
+universidad) hoy se transcriben a mano. Para leerlos automáticamente se entregó un <b>módulo antiguo (OcrDocling)</b>. En su lugar se desarrolló
+<b>Tilcayo</b>, un módulo nuevo que lee el documento y devuelve los datos ya separados por campo, para que el usuario solo los revise y confirme.</p>
+<p>Este informe compara los dos módulos con los mismos documentos reales y en el mismo equipo, en tres escenarios:</p>
+<ul>
+ <li><b>Módulo antiguo</b> (OcrDocling), tal como se entregó: solo CPU.</li>
+ <li><b>Tilcayo en CPU</b>: la forma prevista para el servidor.</li>
+ <li><b>Tilcayo en GPU</b> (tarjeta gráfica RX 6600): para medir cuánto se gana con una tarjeta gráfica.</li>
+</ul>
+<p>En cada escenario se mide <b>cuántos datos lee bien</b>, <b>cuánto tarda</b> por documento y <b>qué recursos usa</b> (memoria y disco). Ninguno usa internet.</p>
+
+<h2>2. Cómo se probó</h2>
+<h3>Documentos</h3>
+<p>17 documentos reales (109 datos en total): 9 títulos de 4 universidades (UMSS, UAP, UPEA y UTB; diplomas académicos,
+títulos en provisión nacional, diplomados y una maestría, incluido uno de 2001 con fecha escrita a mano) y 8 carnets (carnet nuevo con MRZ,
+carnet antiguo escaneado en PDF y cédula de extranjero, en fotos de distinta calidad: desvaída, girada, de una hoja con fotocopias y recortes pequeños).</p>
+<h3>Método</h3>
+<p>Los tres escenarios se corrieron en usic08, uno después de otro, con los mismos 17 archivos y la misma lógica de servicio de cada módulo, sin modificar el módulo antiguo
+(sus mismas versiones de librerías). Antes de cronometrar, cada motor hizo una lectura de calentamiento; después leyó los 17 documentos dos veces en el mismo proceso y se reporta la segunda,
+porque la primera vez la GPU prepara sus kernels para cada tamaño de imagen y no refleja el uso normal del servicio (la primera lectura también se muestra). Se cuenta un acierto cuando el dato coincide con lo impreso en el documento:
+fechas, CI y series exactos; nombres con espacios normalizados; lugares, domicilios y profesiones comparando solo letras y números (la puntuación del carnet varía).
+Los valores correctos se tomaron leyendo cada documento a ojo.</p>
+
+<h3>Equipos</h3>
+<table>
+ <tr><th></th><th>usic08 (todas las pruebas)</th><th>Laptop (solo referencia)</th></tr>
+ <tr><td>Procesador</td><td>AMD Ryzen 7 5700G, 8 núcleos / 16 hilos, hasta 4,7 GHz</td><td>AMD Ryzen 7 5800H, 8 núcleos / 16 hilos, hasta 4,5 GHz</td></tr>
+ <tr><td>Memoria RAM</td><td>32 GB</td><td>16 GB (13,5 GB visibles)</td></tr>
+ <tr><td>Tarjeta gráfica</td><td>AMD Radeon RX 6600, 8 GB (ROCm 6.0.2)</td><td>Radeon Vega integrada (no usada)</td></tr>
+ <tr><td>Placa / equipo</td><td>ASUS PRIME B550M-A (escritorio)</td><td>Lenovo (portátil)</td></tr>
+ <tr><td>Sistema</td><td>Ubuntu 24.04.4 LTS, Python 3.12.3</td><td>Linux Mint 22.3, Python 3.12.3</td></tr>
+</table>
+<p class="nota">Durante las pruebas en GPU, otro programa (ComfyUI) ocupaba unos 2 GB de la tarjeta sin estar generando.</p>
+
+<h2>3. Resultados (usic08)</h2>
+<div class="tarjetas">
+ <div class="tarjeta"><b>93 %</b><span>datos correctos con Tilcayo, frente a 33 % del módulo antiguo</span></div>
+ <div class="tarjeta"><b>11 de 17</b><span>documentos sin ningún error (módulo antiguo: 0)</span></div>
+ <div class="tarjeta"><b>1,1 s</b><span>por documento con GPU; 2,2 s con CPU; módulo antiguo 3,2 s</span></div>
+ <div class="tarjeta"><b>0,7 GB</b><span>de RAM con Tilcayo en CPU, frente a 2,0 GB del módulo antiguo</span></div>
+</div>
+
+
+<table>
+ <tr><th></th><th>Módulo antiguo<br><span class="nota">OcrDocling - CPU</span></th><th>Tilcayo<br><span class="nota">CPU</span></th><th>Tilcayo<br><span class="nota">GPU RX 6600</span></th></tr>
+ <tr><td>Datos correctos (de 109)</td><td class="n">36 (33 %)</td><td class="n mejor">101 (93 %)</td><td class="n mejor">101 (93 %)</td></tr>
+ <tr><td>Datos con fallo</td><td class="n">73</td><td class="n mejor">8</td><td class="n mejor">8</td></tr>
+ <tr><td>Títulos: datos correctos (de 53)</td><td class="n">30 (57 %)</td><td class="n">49 (92 %)</td><td class="n">49 (92 %)</td></tr>
+ <tr><td>Carnets: datos correctos (de 56)</td><td class="n">6 (11 %)</td><td class="n">52 (93 %)</td><td class="n">52 (93 %)</td></tr>
+ <tr><td>Documentos sin ningún error (de 17)</td><td class="n">0</td><td class="n mejor">11</td><td class="n mejor">11</td></tr>
+ <tr><td>Tiempo promedio por documento (segunda lectura)</td><td class="n">3,2 s</td><td class="n">2,2 s</td><td class="n mejor">1,1 s</td></tr>
+ <tr><td>Tiempo total (17 documentos, segunda lectura)</td><td class="n">54,5 s</td><td class="n">37,4 s</td><td class="n mejor">19,5 s</td></tr>
+ <tr><td>Primera lectura de los 17 documentos (servicio recién iniciado)</td><td class="n">53,4 s</td><td class="n">42,2 s</td><td class="n">22,8 s</td></tr>
+ <tr><td>Arranque (carga de modelos)</td><td class="n">9,4 s</td><td class="n mejor">2,0 s</td><td class="n">10,0 s</td></tr>
+ <tr><td>RAM pico del proceso</td><td class="n">2,0 GB</td><td class="n mejor">0,7 GB</td><td class="n">2,2 GB</td></tr>
+ <tr><td>Memoria de video (VRAM) pico</td><td class="n">-</td><td class="n">-</td><td class="n">3,8 GB de 8 GB</td></tr>
+ <tr><td>Espacio en disco instalado</td><td class="n">~2,1 GB</td><td class="n mejor">~0,4 GB</td><td class="n">~23 GB (PyTorch con ROCm)</td></tr>
+ <tr><td>Internet / servicios externos</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+</table>
+<p class="nota">Tilcayo da los mismos 101 aciertos en CPU y en GPU: la GPU solo cambia la velocidad.
+Los tiempos son de la segunda lectura (servicio ya en marcha), que es el uso normal; la primera va en su propia fila.
+Como referencia, Tilcayo en una laptop Ryzen 7 5800H (solo CPU, una lectura tras el calentamiento) tardó 65,9 s en total (3,9 s por documento) con los mismos aciertos.</p>
+
+<h2>4. Detalle por documento (datos correctos y tiempo)</h2>
+<table>
+ <tr><th>Documento</th><th>Módulo antiguo</th><th>Tilcayo CPU</th><th>Tilcayo GPU</th></tr>
+ <tr><td>Diploma académico UMSS</td><td class="n">4/6<span class="t">3,3 s</span></td><td class="n ok">6/6<span class="t">2,9 s</span></td><td class="n ok">6/6<span class="t">1,6 s</span></td></tr><tr><td>Título en provisión nacional UMSS</td><td class="n">4/6<span class="t">3,6 s</span></td><td class="n ok">6/6<span class="t">2,7 s</span></td><td class="n ok">6/6<span class="t">1,4 s</span></td></tr><tr><td>Diploma académico UAP (2019)</td><td class="n">4/6<span class="t">3,6 s</span></td><td class="n ok">6/6<span class="t">2,9 s</span></td><td class="n ok">6/6<span class="t">1,5 s</span></td></tr><tr><td>Título en provisión nacional UAP</td><td class="n">4/6<span class="t">3,4 s</span></td><td class="n ok">6/6<span class="t">2,3 s</span></td><td class="n ok">6/6<span class="t">1,2 s</span></td></tr><tr><td>Diplomado UPEA (metodología)</td><td class="n">3/6<span class="t">3,6 s</span></td><td class="n">5/6<span class="t">2,2 s</span></td><td class="n">5/6<span class="t">1,1 s</span></td></tr><tr><td>Diplomado UPEA (educación superior)</td><td class="n">3/6<span class="t">3,6 s</span></td><td class="n">5/6<span class="t">2,6 s</span></td><td class="n">5/6<span class="t">1,4 s</span></td></tr><tr><td>Título de magíster UAP</td><td class="n">2/5<span class="t">3,3 s</span></td><td class="n ok">5/5<span class="t">3,3 s</span></td><td class="n ok">5/5<span class="t">1,5 s</span></td></tr><tr><td>Título en provisión nacional UTB (2001, fecha a mano)</td><td class="n">1/6<span class="t">3,3 s</span></td><td class="n">4/6<span class="t">2,1 s</span></td><td class="n">4/6<span class="t">1,0 s</span></td></tr><tr><td>Diploma académico UAP (2024)</td><td class="n">5/6<span class="t">5,0 s</span></td><td class="n ok">6/6<span class="t">2,6 s</span></td><td class="n ok">6/6<span class="t">1,3 s</span></td></tr><tr><td>Carnet nuevo - foto desvaída</td><td class="n">0/10<span class="t">3,1 s</span></td><td class="n ok">10/10<span class="t">2,1 s</span></td><td class="n ok">10/10<span class="t">1,1 s</span></td></tr><tr><td>Carnet nuevo - foto de hoja con fotocopias</td><td class="n">1/10<span class="t">3,4 s</span></td><td class="n">8/10<span class="t">2,2 s</span></td><td class="n">8/10<span class="t">1,3 s</span></td></tr><tr><td>Carnet antiguo 1 (PDF escaneado)</td><td class="n">0/9<span class="t">3,4 s</span></td><td class="n">8/9<span class="t">3,1 s</span></td><td class="n">8/9<span class="t">1,6 s</span></td></tr><tr><td>Carnet antiguo 2 (PDF escaneado)</td><td class="n">2/9<span class="t">3,2 s</span></td><td class="n">8/9<span class="t">2,0 s</span></td><td class="n">8/9<span class="t">1,1 s</span></td></tr><tr><td>Cédula de extranjero - anverso (foto)</td><td class="n">0/7<span class="t">2,5 s</span></td><td class="n ok">7/7<span class="t">1,3 s</span></td><td class="n ok">7/7<span class="t">0,6 s</span></td></tr><tr><td>Cédula de extranjero - reverso (foto girada)</td><td class="n">0/1<span class="t">2,2 s</span></td><td class="n ok">1/1<span class="t">1,3 s</span></td><td class="n ok">1/1<span class="t">0,7 s</span></td></tr><tr><td>Cédula de extranjero - anverso (recorte pequeño)</td><td class="n">3/7<span class="t">1,7 s</span></td><td class="n ok">7/7<span class="t">0,8 s</span></td><td class="n ok">7/7<span class="t">0,4 s</span></td></tr><tr><td>Cédula de extranjero - reverso (recorte pequeño)</td><td class="n">0/3<span class="t">2,3 s</span></td><td class="n ok">3/3<span class="t">1,0 s</span></td><td class="n ok">3/3<span class="t">0,5 s</span></td></tr>
+ <tr><th>Total</th><th class="n">36/109<span class="t">54,5 s</span></th><th class="n">101/109<span class="t">37,4 s</span></th><th class="n">101/109<span class="t">19,5 s</span></th></tr>
+</table>
+
+<h2>5. Dónde falla cada uno</h2>
+<ul>
+ <li><b>Módulo antiguo (73 fallos):</b> en 58 de ellos no entrega el dato (campo vacío) y en 15 entrega un valor equivocado.
+  Trata el carnet como una imagen y casi no lo lee (salvo un recorte de la cédula de extranjero); no extrae la serie de ningún título;
+  en varios títulos toma otro texto como nombre del titulado (por ejemplo, un encabezado institucional) y confunde fechas.
+  Fallos por dato: nombre de la persona 11, fecha de emisión 10, serie del título 8, domicilio 6, número de CI 5, fecha de nacimiento 5, fecha de vencimiento 5.</li>
+ <li><b>Tilcayo (8 fallos):</b>
+  <ul>
+   <li>Serie de los diplomados UPEA: falta la letra inicial "I" (2).</li>
+   <li>Título UTB de 2001: un apellido en letra adornada (una letra) y la fecha escrita a mano (2).</li>
+   <li>Carnets: la ciudad del domicilio o del lugar de nacimiento con una letra mal (COBUA o COBUJA en lugar de COBIJA) (3) y
+       "B/" leído como "BI" en una foto de fotocopia (1).</li>
+  </ul>
+  Todos son errores de una o dos letras, no datos perdidos ni cambiados de campo. Los de ciudad se pueden corregir con el catálogo de localidades de MUKE.</li>
+</ul>
+
+<h2>6. Detalles técnicos</h2>
+<table>
+ <tr><th></th><th>Módulo antiguo (OcrDocling)</th><th>Tilcayo</th></tr>
+ <tr><td>Enfoque</td><td>Convierte el documento a Markdown con Docling (modelo de maquetación <code>docling-layout-heron</code> en PyTorch) y aplica OCR a lo que detecta como texto</td><td>OCR directo con RapidOCR, más pasos propios de encuadre y lectura de renglones; sin modelo de maquetación</td></tr>
+ <tr><td>Modelos OCR</td><td>RapidOCR 3.9.1 (PP-OCR) sobre ONNX Runtime</td><td>RapidOCR, PP-OCRv6 small (multilingüe, incluye todas las letras del español) sobre ONNX Runtime; en GPU, el mismo modelo sobre PyTorch con ROCm</td></tr>
+ <tr><td>Carnets</td><td>Docling clasifica la foto del carnet como imagen y no la lee</td><td>Lee el carnet completo y valida la zona MRZ con sus dígitos de control (CI, nacimiento y vencimiento verificados)</td></tr>
+ <tr><td>Dependencias principales</td><td>Docling 2.156, PyTorch 2.8 (CPU), Transformers 5.25</td><td>RapidOCR 3.10, ONNX Runtime 1.31, OpenCV, pypdfium2 (PyTorch solo para GPU)</td></tr>
+ <tr><td>Contrato HTTP</td><td colspan="2">El mismo en ambos: <code>/ocr/titulo</code>, <code>/ocr/carnet</code>, <code>/ocr/certificado-nacimiento</code>. Tilcayo puede reemplazar al antiguo sin cambiar a quien lo consume.</td></tr>
+</table>
+<p><b>Pasos de lectura de Tilcayo:</b></p>
+<ol>
+ <li>PDF a imagen a 2200 px (pypdfium2); si el PDF ya trae texto, se usa ese texto.</li>
+ <li>Detección de texto en la página y orientación automática (fotos giradas 90° o 270°).</li>
+ <li>Agrupa el texto en bloques (anverso, reverso, sello, etc.) y amplía cada bloque hasta 1800 px (máximo 3 veces) para leer letra pequeña.</li>
+ <li>Relee cada renglón con margen, lo que corrige letras cortadas en el borde.</li>
+ <li>Arma filas y empareja rótulo con valor por posición ("FECHA DE NACIMIENTO: 01/12/1998").</li>
+ <li>Carnet boliviano: si la MRZ es válida, manda sobre lo impreso; si un rótulo del reverso no se lee, ubica el dato por su posición respecto a la MRZ y lo marca para revisión.</li>
+ <li>Extranjeros: corrige la nacionalidad al país más parecido solo si difiere en una letra y no hay empate; lee también la resolución migratoria y el tipo de permanencia.</li>
+ <li>PDF con varios títulos: los separa por su página frontal, sin mezclar datos entre títulos.</li>
+</ol>
+<p><b>GPU:</b> se activa con <code>TILCAYO_GPU=1</code>. Si la tarjeta se queda sin memoria (la comparte con otros programas), esa lectura se repite en CPU sin error.
+Se usa <code>MIOPEN_FIND_MODE=FAST</code> (kernels genéricos, sin afinado por tamaño): primera lectura 22,8 s, segunda 19,5 s.
+En las pruebas no hubo ninguna lectura enviada a CPU.</p>
+<p><b>Optimizaciones de GPU probadas y descartadas</b> (se priorizó no perder aciertos):</p>
+<table>
+ <tr><th>Prueba</th><th>Tiempo (2.ª lectura)</th><th>Aciertos</th><th>Decisión</th></tr>
+ <tr><td>Configuración final: fp32, kernels genéricos</td><td class="n">19,5 s</td><td class="n">101</td><td>Se usa</td></tr>
+ <tr><td>Kernels afinados (MIOpen NORMAL) + tamaños por escalones</td><td class="n">14,6 s</td><td class="n">93</td><td>Descartada: más rápida, pero rellenar la imagen hasta el escalón cambia la lectura; además, afinar tarda ~8 min la primera vez</td></tr>
+ <tr><td>Tamaños por escalones solo en reconocimiento (relleno gris)</td><td class="n">~23 s (1.ª)</td><td class="n">99</td><td>Descartada: pierde 2 aciertos</td></tr>
+ <tr><td>Tamaños por escalones en detección (relleno gris / por bordes / en espejo / estirando)</td><td class="n">~23 s (1.ª)</td><td class="n">95 / 96 / 97 / 93</td><td>Descartada: pierde de 4 a 8 aciertos</td></tr>
+ <tr><td>ONNX Runtime + MIGraphX (motor de AMD, en Docker, sin PyTorch)</td><td class="n">más de 8 min (2.ª lectura de 1 carnet, sin terminar)</td><td class="n">-</td><td>Descartada: compila el modelo para cada tamaño de imagen y vuelve a compilar cada vez que el tamaño cambia; la primera lectura de un solo carnet tardó 24,7 min (PyTorch: 62 s y luego 0,8 s)</td></tr>
+ <tr><td>Media precisión (fp16) en detección y reconocimiento</td><td class="n">20 s</td><td class="n">99</td><td>Descartada: igual de rápida y pierde 2 aciertos</td></tr>
+ <tr><td>Media precisión (fp16) solo en detección</td><td class="n">18 s</td><td class="n">99</td><td>Descartada: 1,5 s más rápida en total, pero pierde 2 aciertos</td></tr>
+ <tr><td>Media precisión (fp16) solo en reconocimiento</td><td class="n">21 s</td><td class="n">101</td><td>Descartada: mismos aciertos, sin ganancia de tiempo</td></tr>
+</table>
+
+<h2>7. Conclusión y recomendación</h2>
+<ul>
+ <li><b>Usar Tilcayo en lugar del módulo antiguo:</b> casi triplica los datos correctos (33 % a 93 %), es más rápido aun sin GPU y usa menos de la mitad de la RAM y una quinta parte del disco.</li>
+ <li><b>Para el servidor, basta la CPU</b> (~2,2 s por documento en un Ryzen 7 de escritorio): cuando un usuario sube un documento, la espera es corta.</li>
+ <li><b>La GPU conviene solo para cargas grandes</b> (por ejemplo, regularizar cientos de expedientes de una vez): es 1,9 veces más rápida que la CPU, pero ocupa ~23 GB de disco y ~3,8 GB de la tarjeta.</li>
+ <li>Los datos siempre se muestran para revisión: el usuario confirma antes de guardar.</li>
+</ul>
+
+</html>

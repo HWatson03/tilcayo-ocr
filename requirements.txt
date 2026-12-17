@@ -1,0 +1,8 @@
+# Python 3.11 a 3.13, Linux x86_64. Solo CPU.
+# Motor OCR: PP-OCRv6 sobre ONNX Runtime (solo CPU, modelos incluidos en la rueda de rapidocr: sin descargas)
+rapidocr==3.10.0
+onnxruntime==1.31.1
+opencv-python-headless==5.1.0.95
+numpy
+# PDF: texto embebido y render de páginas, sin Poppler (funciona igual en Windows)
+pypdfium2==5.15.2

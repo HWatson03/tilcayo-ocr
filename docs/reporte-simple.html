@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lectura automática de títulos y carnets</title>
+<style>
+ .viz-root { color-scheme: light; --fondo:#f6f7fb; --tarjeta:#ffffff; --texto:#191919; --texto2:#666666; --linea:#e6e8ee; --vacio:#e3e6ec;
+   --s1:#257de0; --s2:#f47230; --s3:#00b894; }
+ @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { color-scheme: dark; --fondo:#111214; --tarjeta:#191919;
+   --texto:#efefef; --texto2:#9c9c9c; --linea:#2c2e33; --vacio:#33363c; --s1:#338ced; --s2:#e76624; --s3:#00a888; } }
+ * { box-sizing: border-box; }
+ body { margin:0; }
+ .viz-root { background:var(--fondo); color:var(--texto); font-family: system-ui, "Segoe UI", sans-serif; line-height:1.5; min-height:100vh; padding:32px 16px 48px; }
+ main { max-width:860px; margin:0 auto; }
+ h1 { font-size:26px; margin:0; } .sub { color:var(--texto2); margin:4px 0 22px; }
+ h2 { font-size:17px; margin:0 0 4px; } .nota { color:var(--texto2); font-size:14px; margin:0 0 14px; }
+ .tarjeta { background:var(--tarjeta); border:1px solid var(--linea); border-radius:14px; padding:20px 22px; margin:0 0 16px; }
+ .cifras { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 16px; }
+ .cifra { background:var(--tarjeta); border:1px solid var(--linea); border-radius:14px; padding:16px 18px; }
+ .cifra b { display:block; font-size:30px; line-height:1.1; } .cifra span { color:var(--texto2); font-size:14px; }
+ .cifra small { display:block; margin-top:6px; color:var(--texto2); font-size:13px; }
+ .dos { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+ .grafico { max-width:100%; height:auto; display:block; }
+ .eje { fill:var(--texto2); font-size:13px; } .valor { fill:var(--texto); font-size:13px; font-weight:600; }
+ .fila:hover path { opacity:.85; } .celda:hover { stroke:var(--texto); stroke-width:1.5; }
+ .leyenda { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:var(--texto2); margin:0 0 16px; }
+ .leyenda i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:middle; }
+ ul { margin:6px 0 0; padding-left:20px; } li { margin:3px 0; }
+ table { border-collapse:collapse; width:100%; font-size:13px; margin-top:10px; }
+ th, td { padding:6px 8px; border-bottom:1px solid var(--linea); text-align:left; } td.n { text-align:right; white-space:nowrap; }
+ details summary { cursor:pointer; font-weight:600; }
+ #tip { position:fixed; pointer-events:none; background:var(--texto); color:var(--tarjeta); font-size:13px; padding:6px 9px; border-radius:8px; display:none; max-width:280px; }
+ @media (max-width:640px) { .cifras, .dos { grid-template-columns:1fr; } }
+ @media print { .viz-root { background:#fff; padding:0; } .tarjeta, .cifra { break-inside:avoid; } }
+</style>
+<body><div class="viz-root"><main>
+<h1>Lectura automática de títulos y carnets</h1>
+<p class="sub">Módulo antiguo (OcrDocling) frente al módulo nuevo (Tilcayo) - prueba del 03/12/2026</p>
+
+<div class="tarjeta">
+ <h2>Qué se probó</h2>
+ <p style="margin:0">Hoy los datos de títulos y carnets se copian a mano en MUKE. Ambos módulos leen el documento y devuelven los datos
+ separados (nombre, CI, fechas, serie, universidad) para que la persona solo los revise y confirme.
+ Se probaron con <b>17 documentos reales</b> (9 títulos y 8 carnets, 109 datos en total),
+ comparando cada dato con lo que dice el documento. Las tres pruebas se hicieron en el mismo equipo y sin internet.</p>
+</div>
+
+<div class="leyenda"><span><i style="background:var(--s2)"></i>Módulo antiguo</span><span><i style="background:var(--s1)"></i>Tilcayo (CPU)</span><span><i style="background:var(--s3)"></i>Tilcayo (GPU)</span></div>
+
+<div class="cifras">
+ <div class="cifra"><b>93 %</b><span>de datos correctos con Tilcayo</span><small>Módulo antiguo: 33 %</small></div>
+ <div class="cifra"><b>11 de 17</b><span>documentos sin ningún error</span><small>Módulo antiguo: 0</small></div>
+ <div class="cifra"><b>2,2 s</b><span>por documento, sin tarjeta gráfica</span><small>Con tarjeta gráfica: 1,1 s - módulo antiguo: 3,2 s</small></div>
+</div>
+
+<div class="tarjeta">
+ <h2>Datos leídos correctamente</h2>
+ <p class="nota">De 109 datos. Tilcayo lee lo mismo con o sin tarjeta gráfica; la tarjeta solo cambia la velocidad.</p>
+ <svg viewBox="0 0 776 102" width="776" role="img" class="grafico"><g class="fila" data-tip="36 de 109 datos correctos (33 %)">
+  <rect x="0" y="0" width="776" height="34" fill="transparent"/>
+  <text x="118" y="22.0" text-anchor="end" class="eje">Módulo antiguo</text>
+  <path d="M130,7 h179.63302752293578 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-179.63302752293578 z" fill="var(--s2)"/>
+  <text x="321.6330275229358" y="22.0" class="valor">36 de 109</text>
+</g><g class="fila" data-tip="101 de 109 datos correctos (93 %)">
+  <rect x="0" y="34" width="776" height="34" fill="transparent"/>
+  <text x="118" y="56.0" text-anchor="end" class="eje">Tilcayo (CPU)</text>
+  <path d="M130,41 h511.19266055045875 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-511.19266055045875 z" fill="var(--s1)"/>
+  <text x="653.1926605504588" y="56.0" class="valor">101 de 109</text>
+</g><g class="fila" data-tip="101 de 109 datos correctos (93 %)">
+  <rect x="0" y="68" width="776" height="34" fill="transparent"/>
+  <text x="118" y="90.0" text-anchor="end" class="eje">Tilcayo (GPU)</text>
+  <path d="M130,75 h511.19266055045875 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-511.19266055045875 z" fill="var(--s3)"/>
+  <text x="653.1926605504588" y="90.0" class="valor">101 de 109</text>
+</g></svg>
+</div>
+
+<div class="dos">
+ <div class="tarjeta"><h2>Títulos</h2><p class="nota">Porcentaje de datos correctos</p><svg viewBox="0 0 356 102" width="356" role="img" class="grafico"><g class="fila" data-tip="Títulos: 30 de 53 datos">
+  <rect x="0" y="0" width="356" height="34" fill="transparent"/>
+  <text x="98" y="22.0" text-anchor="end" class="eje">Módulo antiguo</text>
+  <path d="M110,7 h84.30188679245282 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-84.30188679245282 z" fill="var(--s2)"/>
+  <text x="206.30188679245282" y="22.0" class="valor">57 %</text>
+</g><g class="fila" data-tip="Títulos: 49 de 53 datos">
+  <rect x="0" y="34" width="356" height="34" fill="transparent"/>
+  <text x="98" y="56.0" text-anchor="end" class="eje">Tilcayo (CPU)</text>
+  <path d="M110,41 h140.22641509433961 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-140.22641509433961 z" fill="var(--s1)"/>
+  <text x="262.2264150943396" y="56.0" class="valor">92 %</text>
+</g><g class="fila" data-tip="Títulos: 49 de 53 datos">
+  <rect x="0" y="68" width="356" height="34" fill="transparent"/>
+  <text x="98" y="90.0" text-anchor="end" class="eje">Tilcayo (GPU)</text>
+  <path d="M110,75 h140.22641509433961 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-140.22641509433961 z" fill="var(--s3)"/>
+  <text x="262.2264150943396" y="90.0" class="valor">92 %</text>
+</g></svg></div>
+ <div class="tarjeta"><h2>Carnets</h2><p class="nota">El módulo antiguo casi no lee carnets: los toma como una foto.</p><svg viewBox="0 0 356 102" width="356" role="img" class="grafico"><g class="fila" data-tip="Carnets: 6 de 56 datos">
+  <rect x="0" y="0" width="356" height="34" fill="transparent"/>
+  <text x="98" y="22.0" text-anchor="end" class="eje">Módulo antiguo</text>
+  <path d="M110,7 h12.714285714285712 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-12.714285714285712 z" fill="var(--s2)"/>
+  <text x="134.71428571428572" y="22.0" class="valor">11 %</text>
+</g><g class="fila" data-tip="Carnets: 52 de 56 datos">
+  <rect x="0" y="34" width="356" height="34" fill="transparent"/>
+  <text x="98" y="56.0" text-anchor="end" class="eje">Tilcayo (CPU)</text>
+  <path d="M110,41 h140.85714285714286 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-140.85714285714286 z" fill="var(--s1)"/>
+  <text x="262.8571428571429" y="56.0" class="valor">93 %</text>
+</g><g class="fila" data-tip="Carnets: 52 de 56 datos">
+  <rect x="0" y="68" width="356" height="34" fill="transparent"/>
+  <text x="98" y="90.0" text-anchor="end" class="eje">Tilcayo (GPU)</text>
+  <path d="M110,75 h140.85714285714286 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-140.85714285714286 z" fill="var(--s3)"/>
+  <text x="262.8571428571429" y="90.0" class="valor">93 %</text>
+</g></svg></div>
+</div>
+
+<div class="tarjeta">
+ <h2>Documentos sin ningún error</h2>
+ <p class="nota">Cada cuadro es un documento. Lleno: todos sus datos salieron bien. Pasar el mouse muestra el detalle.</p>
+ <svg viewBox="0 0 776 108" width="776" role="img" class="grafico"><text x="118" y="23" text-anchor="end" class="eje">Módulo antiguo</text><rect x="130" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diploma académico UMSS: 4 de 6 datos"/><rect x="161" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Título en provisión nacional UMSS: 4 de 6 datos"/><rect x="192" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diploma académico UAP (2019): 4 de 6 datos"/><rect x="223" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Título en provisión nacional UAP: 4 de 6 datos"/><rect x="254" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diplomado UPEA (metodología): 3 de 6 datos"/><rect x="285" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diplomado UPEA (educación superior): 3 de 6 datos"/><rect x="316" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Título de magíster UAP: 2 de 5 datos"/><rect x="347" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Título UTB de 2001 (fecha a mano): 1 de 6 datos"/><rect x="378" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diploma académico UAP (2024): 5 de 6 datos"/><rect x="409" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet nuevo - foto desvaída: 0 de 10 datos"/><rect x="440" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet nuevo - foto de fotocopias: 1 de 10 datos"/><rect x="471" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet antiguo 1 (PDF): 0 de 9 datos"/><rect x="502" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet antiguo 2 (PDF): 2 de 9 datos"/><rect x="533" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Cédula de extranjero - anverso: 0 de 7 datos"/><rect x="564" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Cédula de extranjero - reverso (girada): 0 de 1 datos"/><rect x="595" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Cédula de extranjero - anverso (recorte): 3 de 7 datos"/><rect x="626" y="6" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Cédula de extranjero - reverso (recorte): 0 de 3 datos"/><text x="663" y="23" class="valor">0 de 17</text><text x="118" y="59" text-anchor="end" class="eje">Tilcayo (CPU)</text><rect x="130" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Diploma académico UMSS: 6 de 6 datos"/><rect x="161" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Título en provisión nacional UMSS: 6 de 6 datos"/><rect x="192" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Diploma académico UAP (2019): 6 de 6 datos"/><rect x="223" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Título en provisión nacional UAP: 6 de 6 datos"/><rect x="254" y="42" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diplomado UPEA (metodología): 5 de 6 datos"/><rect x="285" y="42" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diplomado UPEA (educación superior): 5 de 6 datos"/><rect x="316" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Título de magíster UAP: 5 de 5 datos"/><rect x="347" y="42" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Título UTB de 2001 (fecha a mano): 4 de 6 datos"/><rect x="378" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Diploma académico UAP (2024): 6 de 6 datos"/><rect x="409" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Carnet nuevo - foto desvaída: 10 de 10 datos"/><rect x="440" y="42" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet nuevo - foto de fotocopias: 8 de 10 datos"/><rect x="471" y="42" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet antiguo 1 (PDF): 8 de 9 datos"/><rect x="502" y="42" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet antiguo 2 (PDF): 8 de 9 datos"/><rect x="533" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Cédula de extranjero - anverso: 7 de 7 datos"/><rect x="564" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Cédula de extranjero - reverso (girada): 1 de 1 datos"/><rect x="595" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Cédula de extranjero - anverso (recorte): 7 de 7 datos"/><rect x="626" y="42" width="24" height="24" rx="5" fill="var(--s1)" class="celda" data-tip="Cédula de extranjero - reverso (recorte): 3 de 3 datos"/><text x="663" y="59" class="valor">11 de 17</text><text x="118" y="95" text-anchor="end" class="eje">Tilcayo (GPU)</text><rect x="130" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Diploma académico UMSS: 6 de 6 datos"/><rect x="161" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Título en provisión nacional UMSS: 6 de 6 datos"/><rect x="192" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Diploma académico UAP (2019): 6 de 6 datos"/><rect x="223" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Título en provisión nacional UAP: 6 de 6 datos"/><rect x="254" y="78" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diplomado UPEA (metodología): 5 de 6 datos"/><rect x="285" y="78" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Diplomado UPEA (educación superior): 5 de 6 datos"/><rect x="316" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Título de magíster UAP: 5 de 5 datos"/><rect x="347" y="78" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Título UTB de 2001 (fecha a mano): 4 de 6 datos"/><rect x="378" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Diploma académico UAP (2024): 6 de 6 datos"/><rect x="409" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Carnet nuevo - foto desvaída: 10 de 10 datos"/><rect x="440" y="78" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet nuevo - foto de fotocopias: 8 de 10 datos"/><rect x="471" y="78" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet antiguo 1 (PDF): 8 de 9 datos"/><rect x="502" y="78" width="24" height="24" rx="5" fill="var(--vacio)" class="celda" data-tip="Carnet antiguo 2 (PDF): 8 de 9 datos"/><rect x="533" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Cédula de extranjero - anverso: 7 de 7 datos"/><rect x="564" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Cédula de extranjero - reverso (girada): 1 de 1 datos"/><rect x="595" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Cédula de extranjero - anverso (recorte): 7 de 7 datos"/><rect x="626" y="78" width="24" height="24" rx="5" fill="var(--s3)" class="celda" data-tip="Cédula de extranjero - reverso (recorte): 3 de 3 datos"/><text x="663" y="95" class="valor">11 de 17</text></svg>
+</div>
+
+<div class="dos">
+ <div class="tarjeta"><h2>Tiempo por documento</h2><p class="nota">En segundos, con el servicio ya en marcha</p><svg viewBox="0 0 356 102" width="356" role="img" class="grafico"><g class="fila" data-tip="3,2 s por documento - 54,5 s los 17 documentos">
+  <rect x="0" y="0" width="356" height="34" fill="transparent"/>
+  <text x="98" y="22.0" text-anchor="end" class="eje">Módulo antiguo</text>
+  <path d="M110,7 h142.9854671280277 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-142.9854671280277 z" fill="var(--s2)"/>
+  <text x="264.9854671280277" y="22.0" class="valor">3,2 s</text>
+</g><g class="fila" data-tip="2,2 s por documento - 37,4 s los 17 documentos">
+  <rect x="0" y="34" width="356" height="34" fill="transparent"/>
+  <text x="98" y="56.0" text-anchor="end" class="eje">Tilcayo (CPU)</text>
+  <path d="M110,41 h96.8332179930796 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-96.8332179930796 z" fill="var(--s1)"/>
+  <text x="218.8332179930796" y="56.0" class="valor">2,2 s</text>
+</g><g class="fila" data-tip="1,1 s por documento - 19,5 s los 17 documentos">
+  <rect x="0" y="68" width="356" height="34" fill="transparent"/>
+  <text x="98" y="90.0" text-anchor="end" class="eje">Tilcayo (GPU)</text>
+  <path d="M110,75 h48.65674740484429 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-48.65674740484429 z" fill="var(--s3)"/>
+  <text x="170.65674740484428" y="90.0" class="valor">1,1 s</text>
+</g></svg></div>
+ <div class="tarjeta"><h2>Memoria que usa</h2><p class="nota">En GB de RAM. La tarjeta gráfica necesita librerías pesadas.</p><svg viewBox="0 0 356 102" width="356" role="img" class="grafico"><g class="fila" data-tip="2,0 GB de memoria RAM como máximo">
+  <rect x="0" y="0" width="356" height="34" fill="transparent"/>
+  <text x="98" y="22.0" text-anchor="end" class="eje">Módulo antiguo</text>
+  <path d="M110,7 h125.4287109375 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-125.4287109375 z" fill="var(--s2)"/>
+  <text x="247.4287109375" y="22.0" class="valor">2,0 GB</text>
+</g><g class="fila" data-tip="0,7 GB de memoria RAM como máximo">
+  <rect x="0" y="34" width="356" height="34" fill="transparent"/>
+  <text x="98" y="56.0" text-anchor="end" class="eje">Tilcayo (CPU)</text>
+  <path d="M110,41 h44.115234375 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-44.115234375 z" fill="var(--s1)"/>
+  <text x="166.115234375" y="56.0" class="valor">0,7 GB</text>
+</g><g class="fila" data-tip="2,2 GB de memoria RAM como máximo">
+  <rect x="0" y="68" width="356" height="34" fill="transparent"/>
+  <text x="98" y="90.0" text-anchor="end" class="eje">Tilcayo (GPU)</text>
+  <path d="M110,75 h136.6640625 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-136.6640625 z" fill="var(--s3)"/>
+  <text x="258.6640625" y="90.0" class="valor">2,2 GB</text>
+</g></svg></div>
+</div>
+
+<div class="tarjeta">
+ <h2>Dónde se equivoca todavía Tilcayo</h2>
+ <p class="nota">8 datos de 109. En todos falla una o dos letras; ningún dato queda en otro campo.</p>
+ <ul>
+  <li>La letra inicial de la serie en dos diplomados de la UPEA.</li>
+  <li>Un título de 2001 con la fecha escrita a mano y un apellido en letra adornada.</li>
+  <li>COBUA o COBUJA en lugar de COBIJA en tres carnets. Se puede corregir con el catálogo de ciudades de MUKE.</li>
+  <li>Una barra leída como letra en una foto de fotocopia.</li>
+ </ul>
+ <p class="nota" style="margin:10px 0 0">El módulo antiguo falla en 73 datos: en la mayoría no entrega nada, y en varios títulos toma un encabezado como nombre de la persona.</p>
+</div>
+
+<div class="tarjeta">
+ <h2>Qué conviene</h2>
+ <ul>
+  <li><b>Usar Tilcayo en lugar del módulo antiguo:</b> casi triplica los datos correctos, es más rápido y ocupa menos memoria y disco.</li>
+  <li><b>En el servidor basta el procesador:</b> unos 2,2 segundos por documento es una espera corta para quien sube un archivo.</li>
+  <li><b>La tarjeta gráfica solo vale para cargas grandes</b>, como revisar cientos de expedientes de una vez. Lee el doble de rápido, pero necesita unos 23 GB de instalación.</li>
+  <li>La persona siempre revisa y confirma los datos antes de guardar.</li>
+ </ul>
+</div>
+
+<div class="tarjeta">
+ <details>
+  <summary>Ver los números por documento</summary>
+  <table><tr><th>Documento</th><th class='n'>Módulo antiguo</th><th class='n'>Tilcayo (CPU)</th><th class='n'>Tilcayo (GPU)</th></tr><tr><td>Diploma académico UMSS</td><td class='n'>4/6 - 3,3 s</td><td class='n'>6/6 - 2,9 s</td><td class='n'>6/6 - 1,6 s</td></tr><tr><td>Título en provisión nacional UMSS</td><td class='n'>4/6 - 3,6 s</td><td class='n'>6/6 - 2,7 s</td><td class='n'>6/6 - 1,4 s</td></tr><tr><td>Diploma académico UAP (2019)</td><td class='n'>4/6 - 3,6 s</td><td class='n'>6/6 - 2,9 s</td><td class='n'>6/6 - 1,5 s</td></tr><tr><td>Título en provisión nacional UAP</td><td class='n'>4/6 - 3,4 s</td><td class='n'>6/6 - 2,3 s</td><td class='n'>6/6 - 1,2 s</td></tr><tr><td>Diplomado UPEA (metodología)</td><td class='n'>3/6 - 3,6 s</td><td class='n'>5/6 - 2,2 s</td><td class='n'>5/6 - 1,1 s</td></tr><tr><td>Diplomado UPEA (educación superior)</td><td class='n'>3/6 - 3,6 s</td><td class='n'>5/6 - 2,6 s</td><td class='n'>5/6 - 1,4 s</td></tr><tr><td>Título de magíster UAP</td><td class='n'>2/5 - 3,3 s</td><td class='n'>5/5 - 3,3 s</td><td class='n'>5/5 - 1,5 s</td></tr><tr><td>Título UTB de 2001 (fecha a mano)</td><td class='n'>1/6 - 3,3 s</td><td class='n'>4/6 - 2,1 s</td><td class='n'>4/6 - 1,0 s</td></tr><tr><td>Diploma académico UAP (2024)</td><td class='n'>5/6 - 5,0 s</td><td class='n'>6/6 - 2,6 s</td><td class='n'>6/6 - 1,3 s</td></tr><tr><td>Carnet nuevo - foto desvaída</td><td class='n'>0/10 - 3,1 s</td><td class='n'>10/10 - 2,1 s</td><td class='n'>10/10 - 1,1 s</td></tr><tr><td>Carnet nuevo - foto de fotocopias</td><td class='n'>1/10 - 3,4 s</td><td class='n'>8/10 - 2,2 s</td><td class='n'>8/10 - 1,3 s</td></tr><tr><td>Carnet antiguo 1 (PDF)</td><td class='n'>0/9 - 3,4 s</td><td class='n'>8/9 - 3,1 s</td><td class='n'>8/9 - 1,6 s</td></tr><tr><td>Carnet antiguo 2 (PDF)</td><td class='n'>2/9 - 3,2 s</td><td class='n'>8/9 - 2,0 s</td><td class='n'>8/9 - 1,1 s</td></tr><tr><td>Cédula de extranjero - anverso</td><td class='n'>0/7 - 2,5 s</td><td class='n'>7/7 - 1,3 s</td><td class='n'>7/7 - 0,6 s</td></tr><tr><td>Cédula de extranjero - reverso (girada)</td><td class='n'>0/1 - 2,2 s</td><td class='n'>1/1 - 1,3 s</td><td class='n'>1/1 - 0,7 s</td></tr><tr><td>Cédula de extranjero - anverso (recorte)</td><td class='n'>3/7 - 1,7 s</td><td class='n'>7/7 - 0,8 s</td><td class='n'>7/7 - 0,4 s</td></tr><tr><td>Cédula de extranjero - reverso (recorte)</td><td class='n'>0/3 - 2,3 s</td><td class='n'>3/3 - 1,0 s</td><td class='n'>3/3 - 0,5 s</td></tr>
+  <tr><th>Total</th><th class='n'>36/109 - 54,5 s</th><th class='n'>101/109 - 37,4 s</th><th class='n'>101/109 - 19,5 s</th></tr></table>
+  <p class="nota" style="margin-top:10px">Equipo de prueba: AMD Ryzen 7 5700G, 32 GB de RAM, tarjeta gráfica AMD Radeon RX 6600 de 8 GB, Ubuntu 24.04.
+  Cada módulo leyó los 17 documentos dos veces; se muestra la segunda lectura, que es la del uso normal. Fechas, CI y series se comparan exactos;
+  nombres, lugares y domicilios, letra por letra sin la puntuación.</p>
+ </details>
+</div>
+</main>
+<div id="tip"></div>
+</div>
+<script>
+ const tip = document.getElementById("tip");
+ document.querySelectorAll("[data-tip]").forEach(el => {
+   el.addEventListener("mousemove", e => { tip.textContent = el.dataset.tip; tip.style.display = "block";
+     tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+   el.addEventListener("mouseleave", () => tip.style.display = "none");
+ });
+</script>
+</body></html>

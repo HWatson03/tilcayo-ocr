@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+# Documentos reales (datos personales): nunca al repositorio
+muestras/
+resultados/
+dist/
