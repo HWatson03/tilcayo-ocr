@@ -8,6 +8,7 @@ import respaldo_ia
 from inferencia import Inferencia, detalles, valor, valores
 from inferencia.difuso import distancia
 from inferencia.texto import normalizar
+from inferencia.personas import campos_nombre
 from lectores.carnet import completar_con_mrz, extraer_carnet
 from lectores.clasificar import aviso_ruta, clasificar_titulo, detectar, documento_administrativo
 from lectores.comun import resultado_documento, sin_pendientes
@@ -155,6 +156,7 @@ def _resultado_titulo(textos):
             campos["tipo"] = "TITULO EN PROVISION NACIONAL"
     else:
         campos = extraer_campos(texto)
+    campos.update(campos_nombre(valor(campos["nombre_persona"])))
     categoria, documento = clasificar_titulo(campos, texto)
     requeridos = {
         "curso": ("nombre_persona", "nombre_titulo", "centro_formacion"),
@@ -174,6 +176,7 @@ def _resultado_titulo(textos):
 def leer_titulo(nombre, datos):
     respuesta = _en_cascada(_leer_titulo, nombre, datos, CAMPOS_TITULO)
     _respaldo(respuesta, datos, "título o diploma académico")
+    respuesta["campos"].update(campos_nombre(valor(respuesta["campos"].get("nombre_persona")) or ""))
     respuesta["categoria"], respuesta["documento"] = clasificar_titulo(respuesta["campos"], respuesta.get("texto") or "")
     aviso_ruta(respuesta, "titulo")
     return _final(respuesta)
@@ -205,6 +208,7 @@ def _nombre_del_archivo(titulos):
         else:
             continue  # Otro nombre: puede ser otra persona.
         titulo["campos"]["nombre_persona"] = dato
+        titulo["campos"].update(campos_nombre(comun))
         titulo["campos_pendientes"] = [k for k in titulo["campos_pendientes"] if k != "nombre_persona"]
         sin_pendientes(titulo["advertencias"], titulo["campos_pendientes"])
 

@@ -23,6 +23,7 @@ from inferencia.difuso import distancia, palabras_parecidas
 from inferencia.fechas import extraer_fecha
 from inferencia.instituciones import departamento_de_universidad, extraer_centro
 from inferencia.lugares import departamento_en_texto
+from inferencia.personas import campos_nombre
 from inferencia.texto import normalizar
 from lectores.constancia import EXPERIENCIA, campos_constancia
 from lectores.curso import campos_curso, es_curso, sin_periodo
@@ -55,7 +56,7 @@ PALABRAS_NO_NOMBRE = {
     "BOLIVIA", "ESTADO", "PLURINACIONAL", "MINISTERIO", "EDUCACION", "FACULTAD", "CARRERA",
     "RECTOR", "RECTORA", "SECRETARIO", "SECRETARIA", "GENERAL", "LICENCIADO", "LICENCIADA",
     "INGENIERO", "INGENIERA", "POR", "CUANTO", "HABIENDO", "CONFIERE", "OTORGA", "SERIE",
-    "FIRMA", "SELLO", "PRESENTE", "CEDULA", "IDENTIDAD", "EN", "DEL", "AMAZONICA", "PANDO",
+    "FIRMA", "SELLO", "PRESENTE", "CEDULA", "IDENTIDAD", "EN", "AMAZONICA", "PANDO",
     "TECNICO", "SUPERIOR", "NACIONALIDAD", "NACIDO", "NACIDA", "JEFE", "DIVISION", "DOCUMENTOS",
     "ARCHIVO", "CERTIFICA", "REVISADO", "ENCARGADO", "UNIDAD", "RECURSOS", "HUMANOS", "SALUD",
     "DEPORTES", "TITULOS", "PROFESIONAL", "REGISTRO", "LIBRO", "RESOLUCION", "GRADO", "OFICINA",
@@ -256,7 +257,8 @@ def _parece_nombre(linea):
     palabras = re.findall(r"[A-Z]+", linea)
     if palabras and re.fullmatch(r"[IVX]+", palabras[0]) and re.match(r"\s*[IVX]+\s*[.\-)]", linea):
         return False  # 'II.- RECLUTAMIENTO': apartado numerado
-    if not (2 <= len(palabras) <= 6):
+    nombres = campos_nombre(linea)["nombres"].split()
+    if not (2 <= len(palabras) <= 12 and len(nombres) <= 4) or "DEL" in nombres:
         return False
     sueltas = ("DE", "DEL", "LA", "EL", "LOS", "LAS", "Y", "A", "AL", "EN")
     if palabras[0] in sueltas or palabras[-1] in sueltas:  # 'DE BOLIMA', 'JUCACION DE': restos de una frase
@@ -271,7 +273,7 @@ def _parece_nombre(linea):
 def _limpiar_nombre(s):
     s = re.sub(r"^\s*\(A\)\s*", "", s)
     s = re.split(r"[,;:]|\bCON\b|\bC\.?\s?I\b|\bNACID|\bNATURAL\b|\d", s)[0]
-    s = re.sub(r"\s+(?:%s)\s*$" % CIUDADES_RE, "", s.strip())       # '... JOSUE LA PAZ'
+    s = re.sub(r"(?<!\bDE)\s+(?:%s)\s*$" % CIUDADES_RE, "", s.strip())       # '... JOSUE LA PAZ'
     s = re.sub(r"\s+[A-Z]+\s+DE\s*$", "", s)                          # '... JOSUE TARZO DE'
     return re.sub(r"\s+", " ", s).strip(" .-")
 
@@ -419,6 +421,7 @@ def extraer_campos(texto):
     extra = campos_curso(cuerpo) if curso else {}
     titulo = extra.pop("nombre_titulo", "") or titulo
     lineas_titulo.update((titulo, valor(centro)))
+    nombre = extraer_nombre(cuerpo, legalizacion, en_mayusculas, lineas_titulo)
     return {
         "nombre_titulo": titulo,
         "nivel": nivel,
@@ -427,7 +430,8 @@ def extraer_campos(texto):
         "fecha_emision": fecha,
         "fecha_texto": fecha_texto,
         "ci": extraer_ci(cuerpo),
-        "nombre_persona": extraer_nombre(cuerpo, legalizacion, en_mayusculas, lineas_titulo),
+        "nombre_persona": nombre,
+        **campos_nombre(nombre),
         "centro_formacion": centro,
         "departamento": extraer_departamento(cuerpo, centro),
         **extra,
