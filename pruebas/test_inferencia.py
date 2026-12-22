@@ -86,7 +86,12 @@ carnet = extraer_carnet("EL SERVICIO GENERAL DE IDENTIFICACION PERSONAL\nCERTIFI
                         "e impresion pertenece\n1234567\naa A:\nJUAN PEREZ MAMANI\nNacido el 1 de Enero de 2000\n"
                         "En\nPANDO-NICOLAS SUAREZ-COBIJA\nDamicilio CALLE 1, COBIJA")
 caso("carnet nombre", carnet["nombre_persona"], "JUAN PEREZ MAMANI")
-caso("carnet domicilio", carnet["domicilio"], "CALLE 1, COBIJA")
+caso("carnet domicilio como direccion", carnet["direccion"], "CALLE 1, COBIJA")
+caso("carnet direccion sin domicilio", extraer_carnet("DIRECCION: CALLE 2, COBIJA")["direccion"], "CALLE 2, COBIJA")
+caso("carnet domicilio en dos lineas", extraer_carnet(
+    "DOMICILIO: AV. DEL LAGO N°24\nPROFESION: DOCENTE\n"
+    "DOMICILIO:\nAV. DEL LAGO N°24\nESQ. CALLE LAS FLORES\nPROFESION: DOCENTE"
+)["direccion"], "AV. DEL LAGO N°24 ESQ. CALLE LAS FLORES")
 caso("carnet departamento de nacimiento", carnet["departamento_nacimiento"].valor, "PANDO")
 caso("carnet provincia y localidad", (carnet["provincia_nacimiento"], carnet["localidad_nacimiento"]),
      ("NICOLAS SUAREZ", "COBIJA"))

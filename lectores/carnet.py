@@ -6,7 +6,29 @@ from inferencia.lugares import departamento_por_sigla, lugar_por_partes, pais_ce
 from inferencia.mrz import leer_mrz
 from inferencia.personas import campos_nombre, separar_apellidos
 from inferencia.texto import normalizar, plano
-from lectores.comun import campo, corregir_rotulos, fecha_rotulada, persona
+from lectores.comun import ROTULOS, campo, corregir_rotulos, fecha_rotulada, persona
+
+
+def _direccion(t):
+    """Lee DOMICILIO/DIRECCION, incluso cuando el valor ocupa dos renglones.
+
+    El motor puede anteponer un par rótulo-valor recortado al texto completo. Se toma
+    la lectura más larga para conservar el segundo renglón del domicilio.
+    """
+    candidatos = [campo(t, r"DOMICILIO|DIRECCION")]
+    lineas = t.splitlines()
+    for i, linea in enumerate(lineas):
+        rotulo = re.match(r"^(?:DOMICILIO|DIRECCION)\s*[:.\-]?\s*(.*)$", linea)
+        if not rotulo:
+            continue
+        partes = [rotulo.group(1)] if rotulo.group(1) else []
+        for siguiente in lineas[i + 1:i + (2 if partes else 3)]:
+            if re.match(r"(?:" + ROTULOS + r")\b", siguiente):
+                break
+            partes.append(siguiente)
+        if partes:
+            candidatos.append(" ".join(partes).strip(" .:-"))
+    return max(candidatos, key=len)
 
 
 def extraer_carnet(texto):
@@ -28,7 +50,7 @@ def extraer_carnet(texto):
                    "fecha_vencimiento": fecha_rotulada(t, r"FECHA DE VENCIMIENTO|FECHA DE EXPIRACION|VALIDO HASTA|VENCIMIENTO|EXPIRA E[LFHI1]?"),
                    "profesion": campo(t, r"PROFESION\s*/\s*OCUPACION|PROFESION|OCUPACION"),
                    "lugar_nacimiento": campo(t, r"LUGAR DE NACIMIENTO"),
-                   "nacionalidad": campo(t, r"NACIONALIDAD"), "domicilio": campo(t, r"DOMICILIO") or campo(t, r"DIRECCION"),
+                   "nacionalidad": campo(t, r"NACIONALIDAD"), "direccion": _direccion(t),
                    "estado_civil": campo(t, r"ESTADO CIVIL"), "sexo": campo(t, r"SEXO"),
                    # reverso de la cédula de extranjero.
                    "resolucion_migratoria": campo(t, r"RESOLUCION ADMINISTRATIVA\s*(?:\(\s*DIGEMIG\s*\))?"),
@@ -127,7 +149,7 @@ def completar_con_mrz(campos, advertencias, texto, paginas):
 # Reverso del carnet boliviano con MRZ (SEGIP): cuatro valores en una columna, a una altura fija medida desde
 # la MRZ (en anchos de MRZ). Se usa solo para los campos cuyo rótulo no se leyó, y solo si están los cuatro
 # renglones y cada uno cae en su casilla; el contenido no importa (sirve para nacidos fuera de Bolivia).
-_CASILLAS_REVERSO = (("lugar_nacimiento", -0.48), ("domicilio", -0.40), ("profesion", -0.325), ("estado_civil", -0.245))
+_CASILLAS_REVERSO = (("lugar_nacimiento", -0.48), ("direccion", -0.40), ("profesion", -0.325), ("estado_civil", -0.245))
 _COLUMNA_REVERSO, _ROTULOS_REVERSO = 0.13, re.compile(r"LUGAR|NACIMIENTO|DOMICILIO|OCUPACION|PROFESION|ESTADO CIVIL")
 
 

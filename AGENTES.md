@@ -130,7 +130,7 @@ Las fechas vienen como `dd/mm/aaaa`.
 - **Constancia de experiencia:** `institucion`, `cargo`, `asignatura`, `fecha_inicio` y `fecha_fin`, según el texto.
 - **Carnet:** `ci`, `complemento`, `expedido`, `nombres`, `apellido_paterno`, `apellido_materno`, `apellidos`,
   `nombre_persona`, `fecha_nacimiento`, `fecha_emision`, `fecha_vencimiento`, `lugar_nacimiento`, `nacionalidad`,
-  `domicilio`, `estado_civil`, `sexo`, `profesion`, `departamento` (de expedición, por la sigla del carnet
+  `direccion` (leída de «DOMICILIO» o «DIRECCIÓN»), `estado_civil`, `sexo`, `profesion`, `departamento` (de expedición, por la sigla del carnet
   antiguo) y, del lugar de nacimiento («COCHABAMBA-AYOPAYA-COCAPATA»), `departamento_nacimiento`,
   `provincia_nacimiento` y `localidad_nacimiento`. Las cédulas de extranjero traen además
   `resolucion_migratoria` y `tipo_permanencia`. Los obligatorios son `ci`, `nombre_persona` y `fecha_nacimiento`.
